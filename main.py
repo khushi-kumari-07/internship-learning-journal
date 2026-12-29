@@ -3,6 +3,7 @@ import os
 import re
 from datetime import datetime
 from ai_engine import ask
+from nlp import extract_keywords
 
 HISTORY_FILE = "chat_history.json"
 ALERTS_LOG_FILE = "alerts_log.txt"
@@ -166,8 +167,10 @@ def export_history(history):
 
 
 def build_prompt(topic: str, level: str) -> str:
+    keywords = ", ".join(extract_keywords(topic))
     return (
         f"Teach the academic topic '{topic}' at a {level} level using real facts (no placeholders).\n"
+        f"Topic keywords: {keywords or topic}\n"
         "Output ONLY these 4 sections once:\n"
         "### 1. Explanation\n"
         "### 2. Example\n"
@@ -194,8 +197,16 @@ def run():
     )
 
     while True:
-        print("\nOptions: [Enter topic name] | 'download' = Save .txt file | 'exit' = Quit")
+        print("\nOptions: [Enter topic name] | 'voice' = Microphone | 'download' = Save .txt file | 'exit' = Quit")
         topic = input("Topic: ").strip()
+
+        if topic.lower() == "voice":
+            from speech import listen_once
+
+            topic = listen_once() or ""
+            if not topic:
+                continue
+            print(f"Recognized topic: {topic}")
 
         if not topic:
             print("Topic cannot be empty.")
