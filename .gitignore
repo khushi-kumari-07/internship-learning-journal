@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+chat_history.json
+alerts_log.txt
+.env
+study_notes_*.txt
